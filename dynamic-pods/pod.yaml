@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: agent-host
+spec:
+  os:
+    name: linux
+  containers:
+  - name: main
+    image: busybox:1.37
+    command: ["sh", "-c", "echo main is up; sleep 3600"]

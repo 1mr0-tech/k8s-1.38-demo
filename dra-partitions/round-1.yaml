@@ -1,0 +1,89 @@
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaim
+metadata:
+  name: claim-half-a
+spec:
+  devices:
+    requests:
+    - name: gpu
+      exactly:
+        deviceClassName: fake-gpu
+        selectors:
+        - cel:
+            expression: device.attributes["fake.gpu.example.com"].profile == "half"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-half-a
+spec:
+  containers:
+  - name: main
+    image: busybox:1.37
+    command: ["sleep", "3600"]
+    resources:
+      claims:
+      - name: gpu
+  resourceClaims:
+  - name: gpu
+    resourceClaimName: claim-half-a
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaim
+metadata:
+  name: claim-half-b
+spec:
+  devices:
+    requests:
+    - name: gpu
+      exactly:
+        deviceClassName: fake-gpu
+        selectors:
+        - cel:
+            expression: device.attributes["fake.gpu.example.com"].profile == "half"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-half-b
+spec:
+  containers:
+  - name: main
+    image: busybox:1.37
+    command: ["sleep", "3600"]
+    resources:
+      claims:
+      - name: gpu
+  resourceClaims:
+  - name: gpu
+    resourceClaimName: claim-half-b
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaim
+metadata:
+  name: claim-quarter
+spec:
+  devices:
+    requests:
+    - name: gpu
+      exactly:
+        deviceClassName: fake-gpu
+        selectors:
+        - cel:
+            expression: device.attributes["fake.gpu.example.com"].profile == "quarter"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-quarter
+spec:
+  containers:
+  - name: main
+    image: busybox:1.37
+    command: ["sleep", "3600"]
+    resources:
+      claims:
+      - name: gpu
+  resourceClaims:
+  - name: gpu
+    resourceClaimName: claim-quarter

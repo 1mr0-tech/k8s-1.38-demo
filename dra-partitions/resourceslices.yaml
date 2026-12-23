@@ -1,0 +1,92 @@
+apiVersion: resource.k8s.io/v1
+kind: ResourceSlice
+metadata:
+  name: fake-gpu-counters
+spec:
+  driver: fake.gpu.example.com
+  nodeName: k3d-k138-agent-0
+  pool:
+    name: k3d-k138-agent-0
+    generation: 1
+    resourceSliceCount: 2
+  sharedCounters:
+  - name: gpu0-counters
+    counters:
+      memory:
+        value: 80Gi
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceSlice
+metadata:
+  name: fake-gpu-devices
+spec:
+  driver: fake.gpu.example.com
+  nodeName: k3d-k138-agent-0
+  pool:
+    name: k3d-k138-agent-0
+    generation: 1
+    resourceSliceCount: 2
+  devices:
+  - name: gpu0-full
+    attributes:
+      profile:
+        string: full
+    consumesCounters:
+    - counterSet: gpu0-counters
+      counters:
+        memory:
+          value: 80Gi
+  - name: gpu0-half-0
+    attributes:
+      profile:
+        string: half
+    consumesCounters:
+    - counterSet: gpu0-counters
+      counters:
+        memory:
+          value: 40Gi
+  - name: gpu0-half-1
+    attributes:
+      profile:
+        string: half
+    consumesCounters:
+    - counterSet: gpu0-counters
+      counters:
+        memory:
+          value: 40Gi
+  - name: gpu0-quarter-0
+    attributes:
+      profile:
+        string: quarter
+    consumesCounters:
+    - counterSet: gpu0-counters
+      counters:
+        memory:
+          value: 20Gi
+  - name: gpu0-quarter-1
+    attributes:
+      profile:
+        string: quarter
+    consumesCounters:
+    - counterSet: gpu0-counters
+      counters:
+        memory:
+          value: 20Gi
+  - name: gpu0-quarter-2
+    attributes:
+      profile:
+        string: quarter
+    consumesCounters:
+    - counterSet: gpu0-counters
+      counters:
+        memory:
+          value: 20Gi
+  - name: gpu0-quarter-3
+    attributes:
+      profile:
+        string: quarter
+    consumesCounters:
+    - counterSet: gpu0-counters
+      counters:
+        memory:
+          value: 20Gi

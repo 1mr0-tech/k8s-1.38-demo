@@ -1,0 +1,25 @@
++ kubectl apply -f pod.yaml
+pod/agent-host created
++ kubectl wait --for=condition=Ready pod/agent-host --timeout=90s
+pod/agent-host condition met
++ kubectl get pod agent-host -o jsonpath={.spec.containers[*].name}{"\n"}
+main
+
+# add a container with a normal patch
++ kubectl patch pod agent-host --type json -p [{"op":"add","path":"/spec/containers/-","value":{"name":"task","image":"busybox:1.37","command":["sh","-c","echo hello from a container added to a running pod; sleep 3600"]}}]
+The Pod "agent-host" is invalid: spec.containers: Forbidden: pod updates may not add or remove containers
+
+# add it through the dynamic subresource
++ kubectl patch pod agent-host --subresource dynamic --type json -p [{"op":"add","path":"/spec/containers/-","value":{"name":"task","image":"busybox:1.37","command":["sh","-c","echo hello from a container added to a running pod; sleep 3600"]}}]
+pod/agent-host patched
++ kubectl get pod agent-host -o jsonpath={range .status.containerStatuses[*]}{.name} ready={.ready} restarts={.restartCount}{"\n"}{end}
+main ready=true restarts=0
+task ready=true restarts=0
++ kubectl logs agent-host -c task
+hello from a container added to a running pod
+
+# remove it again
++ kubectl patch pod agent-host --subresource dynamic --type json -p [{"op":"remove","path":"/spec/containers/1"}]
+pod/agent-host patched
++ kubectl get pod agent-host -o jsonpath={.spec.containers[*].name}{"\n"}
+main

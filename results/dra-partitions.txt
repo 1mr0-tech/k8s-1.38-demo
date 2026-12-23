@@ -1,0 +1,56 @@
+# counters and devices in one ResourceSlice
++ kubectl apply -f rejected-single-slice.yaml
+The ResourceSlice "fake-gpu-combined" is invalid: spec: Invalid value: "": only one of `sharedCounters` or `devices` is allowed
+
+# counters and devices in two ResourceSlices of one pool
++ kubectl apply -f deviceclass.yaml -f resourceslices.yaml
+deviceclass.resource.k8s.io/fake-gpu created
+resourceslice.resource.k8s.io/fake-gpu-counters created
+resourceslice.resource.k8s.io/fake-gpu-devices created
+
+# two halves and a quarter
++ kubectl apply -f round-1.yaml
+resourceclaim.resource.k8s.io/claim-half-a created
+pod/pod-half-a created
+resourceclaim.resource.k8s.io/claim-half-b created
+pod/pod-half-b created
+resourceclaim.resource.k8s.io/claim-quarter created
+pod/pod-quarter created
++ show
+CLAIM           DEVICE        RESERVED_FOR
+claim-half-a    gpu0-half-0   pod-half-a
+claim-half-b    gpu0-half-1   pod-half-b
+claim-quarter   <none>        <none>
+
+NAME          READY   STATUS              RESTARTS   AGE
+pod-half-a    0/1     ContainerCreating   0          15s
+pod-half-b    0/1     ContainerCreating   0          15s
+pod-quarter   0/1     Pending             0          15s
++ last_event pod-quarter
+FailedScheduling   0/3 nodes are available: 3 cannot allocate all claims. preemption: 0/3 nodes are available: 3 Preemption is not helpful for scheduling.
+
+# free the halves and the quarter, ask for the full GPU and another half
++ kubectl delete -f round-1.yaml --wait=true
+resourceclaim.resource.k8s.io "claim-half-a" deleted from default namespace
+pod "pod-half-a" deleted from default namespace
+resourceclaim.resource.k8s.io "claim-half-b" deleted from default namespace
+pod "pod-half-b" deleted from default namespace
+resourceclaim.resource.k8s.io "claim-quarter" deleted from default namespace
+pod "pod-quarter" deleted from default namespace
++ kubectl apply -f round-2.yaml
+resourceclaim.resource.k8s.io/claim-full created
+pod/pod-full created
+resourceclaim.resource.k8s.io/claim-half-c created
+pod/pod-half-c created
++ show
+CLAIM          DEVICE      RESERVED_FOR
+claim-full     gpu0-full   pod-full
+claim-half-c   <none>      <none>
+
+NAME         READY   STATUS              RESTARTS   AGE
+pod-full     0/1     ContainerCreating   0          15s
+pod-half-c   0/1     Pending             0          15s
++ last_event pod-half-c
+FailedScheduling   0/3 nodes are available: 3 cannot allocate all claims. preemption: 0/3 nodes are available: 3 Preemption is not helpful for scheduling.
++ last_event pod-full
+FailedPrepareDynamicResources   Failed to prepare dynamic resources: prepare dynamic resources: DRA driver fake.gpu.example.com is not registered

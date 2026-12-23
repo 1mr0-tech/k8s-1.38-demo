@@ -1,0 +1,21 @@
++ kubectl version
+Client Version: v1.38.0
+Kustomize Version: v5.8.3
+Server Version: v1.38.0-rc3+k3s1
++ kubectl get nodes -o wide
+NAME                STATUS   ROLES           AGE   VERSION            INTERNAL-IP   EXTERNAL-IP   OS-IMAGE               KERNEL-VERSION            CONTAINER-RUNTIME
+k3d-k138-agent-0    Ready    <none>          9s    v1.38.0-rc3+k3s1   172.23.0.5    <none>        K3s v1.38.0-rc3+k3s1   7.0.14-linuxkit (arm64)   containerd://2.3.8-k3s1
+k3d-k138-agent-1    Ready    <none>          9s    v1.38.0-rc3+k3s1   172.23.0.4    <none>        K3s v1.38.0-rc3+k3s1   7.0.14-linuxkit (arm64)   containerd://2.3.8-k3s1
+k3d-k138-server-0   Ready    control-plane   20s   v1.38.0-rc3+k3s1   172.23.0.3    <none>        K3s v1.38.0-rc3+k3s1   7.0.14-linuxkit (arm64)   containerd://2.3.8-k3s1
++ kubectl get --raw /metrics | grep kubernetes_feature_enabled (selected gates)
+kubernetes_feature_enabled{name="ContainerStopSignals",stage="BETA"} 1
+kubernetes_feature_enabled{name="DRAPartitionableDevices",stage=""} 1
+kubernetes_feature_enabled{name="DynamicContainers",stage="ALPHA"} 1
+kubernetes_feature_enabled{name="EvictionRequestAPI",stage="ALPHA"} 1
+kubernetes_feature_enabled{name="GenericWorkload",stage="BETA"} 1
+kubernetes_feature_enabled{name="InPlacePodLevelResourcesVerticalScaling",stage=""} 1
+kubernetes_feature_enabled{name="PodFailurePolicyName",stage="ALPHA"} 1
+kubernetes_feature_enabled{name="PodLevelResources",stage=""} 1
+kubernetes_feature_enabled{name="StrictIPCIDRValidation",stage=""} 1
+kubernetes_feature_enabled{name="TopologyAwareWorkloadScheduling",stage="BETA"} 1
+kubernetes_feature_enabled{name="WorkloadWithJob",stage="BETA"} 1

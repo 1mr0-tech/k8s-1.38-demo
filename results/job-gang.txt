@@ -1,0 +1,62 @@
++ kubectl get nodes -o custom-columns=NODE:.metadata.name,CPU:.status.allocatable.cpu
+NODE                CPU
+k3d-k138-agent-0    10
+k3d-k138-agent-1    10
+k3d-k138-server-0   10
+
+# plain job: 8 pods x 4 CPU
++ kubectl apply -f plain-job.yaml
+job.batch/train-plain created
++ kubectl get pods -l job-name=train-plain
+NAME                READY   STATUS    RESTARTS   AGE
+train-plain-74scl   0/1     Pending   0          20s
+train-plain-876ch   0/1     Pending   0          20s
+train-plain-9zhww   1/1     Running   0          20s
+train-plain-bmfzx   1/1     Running   0          20s
+train-plain-l7nfs   1/1     Running   0          20s
+train-plain-vqc29   1/1     Running   0          20s
+train-plain-wsz6f   1/1     Running   0          20s
+train-plain-zx988   1/1     Running   0          20s
++ kubectl delete -f plain-job.yaml --cascade=foreground
+job.batch "train-plain" deleted from default namespace
++ kubectl get pods
+No resources found in default namespace.
+
+# gang job, same pods, minCount 8
++ kubectl apply -f gang-job.yaml
+job.batch/train-gang created
++ kubectl get pods -l job-name=train-gang
+NAME               READY   STATUS    RESTARTS   AGE
+train-gang-6rmrf   0/1     Pending   0          21s
+train-gang-72z2n   0/1     Pending   0          21s
+train-gang-74p6l   0/1     Pending   0          21s
+train-gang-7nftx   0/1     Pending   0          21s
+train-gang-b2qgk   0/1     Pending   0          21s
+train-gang-czdv9   0/1     Pending   0          21s
+train-gang-kdq2h   0/1     Pending   0          21s
+train-gang-wchpd   0/1     Pending   0          21s
++ kubectl get workloads,podgroups
+NAME                                              AGE
+workload.scheduling.k8s.io/train-gang-cc5f9c768   21s
+
+NAME                                                                         POLICY   WORKLOAD               STATUS          AGE
+podgroup.scheduling.k8s.io/train-gang-cc5f9c768-train-gang-pgt-0-df64fdc9d   Gang     train-gang-cc5f9c768   Unschedulable   21s
++ kubectl get events --field-selector reason=FailedScheduling (last one)
+0/3 nodes are available: 3 Insufficient cpu.
+
+# lower minCount to 6
++ kubectl patch job train-gang --type merge -p {"spec":{"scheduling":{"schedulingPolicy":{"gang":{"minCount":6}}}}}
+job.batch/train-gang patched
++ kubectl get pods -l job-name=train-gang
+NAME               READY   STATUS    RESTARTS   AGE
+train-gang-6rmrf   1/1     Running   0          41s
+train-gang-72z2n   1/1     Running   0          41s
+train-gang-74p6l   1/1     Running   0          41s
+train-gang-7nftx   1/1     Running   0          41s
+train-gang-b2qgk   1/1     Running   0          41s
+train-gang-czdv9   0/1     Pending   0          41s
+train-gang-kdq2h   0/1     Pending   0          41s
+train-gang-wchpd   1/1     Running   0          41s
++ kubectl get podgroups
+NAME                                              POLICY   WORKLOAD               STATUS      AGE
+train-gang-cc5f9c768-train-gang-pgt-0-df64fdc9d   Gang     train-gang-cc5f9c768   Scheduled   41s

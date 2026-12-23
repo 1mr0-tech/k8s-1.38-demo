@@ -1,0 +1,34 @@
++ kubectl apply -f pod.yaml
+pod/shared-budget created
++ kubectl wait --for=condition=Ready pod/shared-budget --timeout=120s
+pod/shared-budget condition met
+
+# before
++ cgroups
+cpu.max=40000 100000 memory.max=268435456
++ kubectl get pod shared-budget -o jsonpath={.metadata.uid} {.status.startTime}{"\n"}
+4eaa4db1-1ccf-4afe-b8bd-07db2ea0d23d 2026-12-23T07:50:02Z
+
+# resize: cpu limit 400m -> 800m, cpu request 200m -> 400m, memory limit 256Mi -> 512Mi
++ kubectl patch pod shared-budget --subresource resize --type merge -p {"spec":{"resources":{"requests":{"cpu":"400m"},"limits":{"cpu":"800m","memory":"512Mi"}}}}
+pod/shared-budget patched
+
+# after
++ cgroups
+cpu.max=80000 100000 memory.max=536870912
++ kubectl get pod shared-budget -o jsonpath={.metadata.uid} {.status.startTime}{"\n"}
+4eaa4db1-1ccf-4afe-b8bd-07db2ea0d23d 2026-12-23T07:50:02Z
++ kubectl get pod shared-budget -o jsonpath={range .status.containerStatuses[*]}{.name} restarts={.restartCount}{"\n"}{end}
+app restarts=0
+sidecar restarts=0
++ kubectl get pod shared-budget -o jsonpath={.status.resources}{"\n"}
+{"limits":{"cpu":"800m","memory":"512Mi"},"requests":{"cpu":"400m","memory":"128Mi"}}
+
+# resize to 64 CPUs on nodes with 10
++ kubectl patch pod shared-budget --subresource resize ... -v=6
+I1223 13:20:13.900841   16825 round_trippers.go:632] "Response" verb="PATCH" url="https://<apiserver>/api/v1/namespaces/default/pods/shared-budget/resize?fieldManager=kubectl-patch" status="403 Forbidden" milliseconds=3
+Error from server (Forbidden): pods "shared-budget" is forbidden: node didn't have enough allocatable resources: cpu, requested: 64000, allocatable: 10000
++ kubectl get pod shared-budget -o jsonpath={range .status.conditions[*]}{.type}={.status} {end}{"\n"}
+PodReadyToStartContainers=True Initialized=True Ready=True ContainersReady=True PodScheduled=True 
++ cgroups
+cpu.max=80000 100000 memory.max=536870912

@@ -1,0 +1,12 @@
+# gates on an untouched cluster, no feature-gate flags (rancher/k3s:v1.38.0-rc3-k3s1)
+kubernetes_feature_enabled{name="ContainerStopSignals",stage="BETA"} 1
+kubernetes_feature_enabled{name="DRAPartitionableDevices",stage=""} 1
+kubernetes_feature_enabled{name="DynamicContainers",stage="ALPHA"} 0
+kubernetes_feature_enabled{name="EvictionRequestAPI",stage="ALPHA"} 0
+kubernetes_feature_enabled{name="GenericWorkload",stage="BETA"} 0
+kubernetes_feature_enabled{name="InPlacePodLevelResourcesVerticalScaling",stage=""} 1
+kubernetes_feature_enabled{name="PodFailurePolicyName",stage="ALPHA"} 0
+kubernetes_feature_enabled{name="PodLevelResources",stage=""} 1
+kubernetes_feature_enabled{name="StrictIPCIDRValidation",stage=""} 1
+kubernetes_feature_enabled{name="TopologyAwareWorkloadScheduling",stage="BETA"} 0
+kubernetes_feature_enabled{name="WorkloadWithJob",stage="BETA"} 0

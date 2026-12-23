@@ -1,0 +1,59 @@
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaim
+metadata:
+  name: claim-full
+spec:
+  devices:
+    requests:
+    - name: gpu
+      exactly:
+        deviceClassName: fake-gpu
+        selectors:
+        - cel:
+            expression: device.attributes["fake.gpu.example.com"].profile == "full"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-full
+spec:
+  containers:
+  - name: main
+    image: busybox:1.37
+    command: ["sleep", "3600"]
+    resources:
+      claims:
+      - name: gpu
+  resourceClaims:
+  - name: gpu
+    resourceClaimName: claim-full
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaim
+metadata:
+  name: claim-half-c
+spec:
+  devices:
+    requests:
+    - name: gpu
+      exactly:
+        deviceClassName: fake-gpu
+        selectors:
+        - cel:
+            expression: device.attributes["fake.gpu.example.com"].profile == "half"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-half-c
+spec:
+  containers:
+  - name: main
+    image: busybox:1.37
+    command: ["sleep", "3600"]
+    resources:
+      claims:
+      - name: gpu
+  resourceClaims:
+  - name: gpu
+    resourceClaimName: claim-half-c

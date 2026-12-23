@@ -1,0 +1,48 @@
++ kubectl --kuberc /tmp/kuberc-demo kuberc set --section defaults --command get --option output=wide
+Updated /tmp/kuberc-demo
++ kubectl --kuberc /tmp/kuberc-demo kuberc set --section aliases --name gn --command get --prependarg nodes --option output=name
+Updated /tmp/kuberc-demo
++ cat /tmp/kuberc-demo
+aliases:
+- command: get
+  name: gn
+  options:
+  - default: name
+    name: output
+  prependArgs:
+  - nodes
+apiVersion: kubectl.config.k8s.io/v1
+defaults:
+- command: get
+  options:
+  - default: wide
+    name: output
+kind: Preference
+
+# default flag applied
++ kubectl --kuberc /tmp/kuberc-demo get nodes
+NAME                STATUS   ROLES           AGE     VERSION            INTERNAL-IP   EXTERNAL-IP   OS-IMAGE               KERNEL-VERSION            CONTAINER-RUNTIME
+k3d-k138-agent-0    Ready    <none>          5m10s   v1.38.0-rc3+k3s1   172.23.0.5    <none>        K3s v1.38.0-rc3+k3s1   7.0.14-linuxkit (arm64)   containerd://2.3.8-k3s1
+k3d-k138-agent-1    Ready    <none>          5m10s   v1.38.0-rc3+k3s1   172.23.0.4    <none>        K3s v1.38.0-rc3+k3s1   7.0.14-linuxkit (arm64)   containerd://2.3.8-k3s1
+k3d-k138-server-0   Ready    control-plane   5m21s   v1.38.0-rc3+k3s1   172.23.0.3    <none>        K3s v1.38.0-rc3+k3s1   7.0.14-linuxkit (arm64)   containerd://2.3.8-k3s1
+
+# a flag on the command line wins
++ kubectl --kuberc /tmp/kuberc-demo get nodes -o name
+node/k3d-k138-agent-0
+node/k3d-k138-agent-1
+node/k3d-k138-server-0
+
+# alias, with --kuberc before the alias name
++ kubectl --kuberc /tmp/kuberc-demo gn
+Error: flags cannot be placed before plugin name: --kuberc
+
+# alias, with the KUBERC variable
++ KUBERC=/tmp/kuberc-demo kubectl gn
+node/k3d-k138-agent-0
+node/k3d-k138-agent-1
+node/k3d-k138-server-0
+
+# v1 allowlist entry that still uses name
++ kubectl --kuberc /tmp/kuberc-demo.bad get nodes
+kuberc: ignoring strict decoding error in /tmp/kuberc-demo.bad: strict decoding error: unknown field "credentialPluginAllowlist[0].name"
+error occurred while applying preferences misconfigured credential plugin allowlist: empty allowlist entry #1

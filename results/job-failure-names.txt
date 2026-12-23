@@ -1,0 +1,7 @@
++ kubectl apply -f job.yaml
+job.batch/named-rules created
++ kubectl wait --for=condition=Failed job/named-rules --timeout=90s
+job.batch/named-rules condition met
++ kubectl get job named-rules -o jsonpath={range .status.conditions[*]}{.type}: {.reason}: {.message}{"\n"}{end}
+FailureTarget: PodFailurePolicy: Container main for pod default/named-rules-lkkbn failed with exit code 42 matching FailJob rule at index 0 (gpu-driver-crash)
+Failed: PodFailurePolicy: Container main for pod default/named-rules-lkkbn failed with exit code 42 matching FailJob rule at index 0 (gpu-driver-crash)

@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: named-rules
+spec:
+  backoffLimit: 3
+  podFailurePolicy:
+    rules:
+    - name: gpu-driver-crash
+      action: FailJob
+      onExitCodes:
+        containerName: main
+        operator: In
+        values: [42]
+    - name: oom-ignore
+      action: Ignore
+      onExitCodes:
+        containerName: main
+        operator: In
+        values: [137]
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: main
+        image: busybox:1.37
+        command: ["sh", "-c", "echo simulated driver crash; exit 42"]

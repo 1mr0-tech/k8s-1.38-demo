@@ -1,0 +1,20 @@
++ kubectl apply -f pods.yaml
+pod/with-stop-signal created
+pod/without-stop-signal created
++ kubectl wait --for=condition=Ready pod/with-stop-signal pod/without-stop-signal --timeout=90s
+pod/with-stop-signal condition met
+pod/without-stop-signal condition met
+
++ kubectl delete pod without-stop-signal
+pod "without-stop-signal" deleted from default namespace
+# log of without-stop-signal during shutdown
+ready
+got SIGTERM
+
++ kubectl delete pod with-stop-signal
+pod "with-stop-signal" deleted from default namespace
+# log of with-stop-signal during shutdown
+ready
+
+# containerd log on k3d-k138-agent-1
+time="2026-12-23T07:52:30.780757052Z" level=error msg="StopContainer for \"145defa9c8fb1eba49a3f7f64929bd6474db043652260183e19eb727c9ff0161\" failed" error="rpc error: code = Unknown desc = failed to parse stop signal \"SIGNAL_SIGUSR1\": invalid signal: SIGNAL_SIGUSR1"
